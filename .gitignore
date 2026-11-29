@@ -1,0 +1,36 @@
+# Python environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.cache/
+.ipynb_checkpoints/
+
+# Node & Vite / Vercel outputs
+frontend/node_modules/
+frontend/dist/
+.vercel/
+npm-debug.log*
+
+# Local environment secrets (never commit credentials)
+.env
+.env.*
+backend/.env
+backend/.env.*
+frontend/.env
+frontend/.env.*
+!.env.example
+!backend/.env.example
+!frontend/.env.example
+
+# Raw & large generated datasets exceeding GitHub limits (keep models/ and tiny verify_* files)
+metroguard_ai/data/MetroPT3(AirCompressor).csv
+metroguard_ai/data/MetroGuard_AI_Person1_Output/*.csv
+metroguard_ai/data/MetroGuard_AI_Person1_Output/*.joblib
+data/processed/metroguard_processed.parquet
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db

@@ -1,0 +1,16 @@
+{
+  "algorithm": "XGBClassifier",
+  "n_estimators": 200,
+  "max_depth": 4,
+  "learning_rate": 0.05,
+  "reg_lambda": 25.0,
+  "min_child_weight": 50,
+  "subsample": 0.8,
+  "colsample_bytree": 0.8,
+  "scale_pos_weight": 77.54724516656077,
+  "tree_method": "hist",
+  "eval_metric": "aucpr",
+  "random_state": 42,
+  "n_jobs": -1,
+  "scaling": "none (raw + causal physical/rolling sensor features)"
+}

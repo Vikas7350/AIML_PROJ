@@ -1,0 +1,32 @@
+METROGUARD AI - COMPREHENSIVE DATASET SUMMARY
+======================================================================
+
+Project Title: MetroGuard AI - Intelligent Predictive Maintenance for Railway Air Compressors
+Dataset Origin: MetroPT-3 (INESC TEC / University of Porto, Portugal)
+Temporal Coverage: 2020-02-01 00:00:00 to 2020-09-01 03:59:50 (7 Full Months)
+Total Raw Records: 1,516,948 rows
+Raw Features: 17 columns (1 index, 1 timestamp, 7 analogue, 8 digital)
+Engineered Features: 14 domain-specific indicators
+Final Input Features: 30 columns
+Missing Values: 0 (100% complete data recording)
+Duplicate Timestamps: 0 (Strictly continuous 10-second temporal grid)
+
+TARGET DISTRIBUTION (GROUND TRUTH FROM MAINTENANCE LOGS):
+  - Normal State (0): 1,486,994 records (98.03%)
+  - Air Leak Failure (1): 29,954 records (1.97%)
+  - Imbalance Ratio: ~ 50:1
+
+TIME-SERIES CHRONOLOGICAL SPLIT STRATEGY:
+  - Splitting Method: Chronological cutoff at 2020-07-12 06:41:43 (Index 1,150,000)
+  - Training Set (X_train, y_train): 1,150,000 samples (75.8%)
+    * Normal Samples: 1,121,668 (97.54%)
+    * Failure Samples: 28,332 (2.46%) [Covers Failures #1, #2, #3]
+  - Testing Set (X_test, y_test): 366,948 samples (24.2%)
+    * Normal Samples: 365,326 (99.56%)
+    * Failure Samples: 1,622 (0.44%) [Covers Failure #4]
+
+PREPROCESSING PIPELINE:
+  - Preprocessor: Scikit-learn ColumnTransformer
+  - Continuous Features: RobustScaler (Robust to operational sensor spikes)
+  - Digital Binary Features: Passthrough (Preserves physical discrete logic states)
+  - Fit Strategy: Strictly fitted on training data to prevent lookahead data leakage.

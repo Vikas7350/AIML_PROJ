@@ -1,0 +1,6 @@
+model,best_params,train_rows,fit_sec,val_inf_sec,test_inf_sec,val_MAE,val_MSE,val_RMSE,val_R2,test_MAE,test_MSE,test_RMSE,test_R2
+DecisionTreeRegressor,"{""max_depth"": 6, ""min_samples_leaf"": 200}",843100,5.94,0.01,0.039,2.2479,19.652,4.4331,0.3133,0.2623,1.6706,1.2925,-0.0165
+LinearRegression,"{""fit_intercept"": true}",843100,1.57,0.042,0.21,2.6778,21.3095,4.6162,0.2554,0.2699,1.7232,1.3127,-0.0485
+GradientBoostingRegressor,"{""max_depth"": 2, ""learning_rate"": 0.05, ""n_estimators"": 100}",168620,30.4,0.042,0.331,2.724,24.6048,4.9603,0.1403,0.3056,1.7921,1.3387,-0.0905
+RandomForestRegressor,"{""max_depth"": 8, ""min_samples_leaf"": 100}",168620,18.13,0.057,0.345,2.8652,26.9649,5.1928,0.0578,0.3037,1.6707,1.2926,-0.0166
+DummyMeanBaseline,mean,843100,0.01,0.0,0.001,3.6689,40.0724,6.3303,-0.4002,0.3761,1.6451,1.2826,-0.001

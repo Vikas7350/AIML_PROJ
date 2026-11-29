@@ -1,0 +1,7 @@
+horizon_min,model,train_pos,val_pos,test_pos,val_pr_auc,val_roc_auc,test_pr_auc,test_roc_auc,test_precision,test_recall,test_f1,test_fp,test_tp
+15,LogisticRegression,165,91,90,0.0786,0.9122,0.0002,0.4403,0.0,0.0,0.0,650,0
+15,LightGBM_Reg,165,91,90,0.0146,0.4375,0.0012,0.7188,0.0,0.0,0.0,0,0
+30,LogisticRegression,331,182,181,0.0359,0.628,0.0004,0.4101,0.0,0.0,0.0,167,0
+30,LightGBM_Reg,331,182,181,0.0008,0.4953,0.0004,0.1428,0.0005,0.0552,0.001,20463,10
+60,LogisticRegression,661,363,363,0.0088,0.5213,0.0025,0.5861,0.0206,0.0248,0.0225,427,9
+60,LightGBM_Reg,661,363,363,0.0016,0.5666,0.0011,0.5691,0.0003,0.0882,0.0006,111203,32

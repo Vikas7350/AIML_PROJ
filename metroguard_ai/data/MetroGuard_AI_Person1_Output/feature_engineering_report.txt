@@ -1,0 +1,82 @@
+METROGUARD AI - FEATURE ENGINEERING REPORT
+======================================================================
+
+1. DOMAIN BACKGROUND & PHYSICAL MOTIVATION:
+Railway Air Production Units (APUs) feed safety-critical pneumatic braking circuits
+and secondary suspension. When an air leak develops, the compressor is forced to
+pump continuously to maintain reservoir pressure above 8.5 bar. This manifests as:
+  - Abnormally high duty cycles and elevated motor current draw.
+  - Severe thermal buildup in compressor lubricating oil.
+  - Extreme pressure drop across the cyclonic separator (H1) and dryer discharge (DV_pressure).
+
+2. ENGINEERED FEATURES DESCRIPTION & MATHEMATICAL FORMULATION:
+----------------------------------------------------------------------
+
+A. pressure_diff_TP3_Reservoirs:
+   Formula: TP3 - Reservoirs
+   Purpose: Measures pneumatic panel to main reservoir line loss. Normal delta is ~0 bar.
+
+B. pressure_ratio_TP2_TP3:
+   Formula: TP2 / (TP3 + 0.1)
+   Purpose: Compression pressure ratio. Spikes significantly when the compressor pumps against leaks.
+   Empirical ANOVA F-Score: 161,746 (Rank 3 overall!)
+
+C. motor_power_proxy:
+   Formula: Motor_current * TP2
+   Purpose: Proxy for instantaneous electrical-to-pneumatic mechanical work done by compressor.
+   Empirical ANOVA F-Score: 118,038
+
+D. temp_change_1min:
+   Formula: Oil_temperature(t) - Oil_temperature(t - 6 timesteps)
+   Purpose: First-order temperature derivative detecting rapid thermal escalation.
+
+E. motor_active:
+   Formula: 1 if Motor_current > 1.0A else 0
+   Purpose: Clear binary state separator between running vs idle/offloaded modes.
+
+F. hour_sin, hour_cos, dayofweek:
+   Formula: sin/cos(2 * pi * hour / 24)
+   Purpose: Cyclical encoding of train passenger peak operating hours vs overnight depot stabling.
+
+G. Rolling Statistics (window = 6 timesteps = 1 minute):
+   - TP2_rolling_mean_1min & TP2_rolling_std_1min
+   - Motor_current_rolling_mean_1min & Motor_current_rolling_std_1min
+   - Oil_temp_rolling_mean_1min
+   Purpose: Filters sensor noise and provides local trend indicators for failure onset.
+
+H. Lag Features (10 seconds prior):
+   - TP2_lag_1 & Motor_current_lag_1
+   Purpose: Captures state-transition dynamics from one observation to the next.
+
+3. FEATURE SELECTION RANKINGS (ANOVA F-SCORE ON TRAINING DATA):
+----------------------------------------------------------------------
+ 1. DV_pressure                      | F-Score:   1121311.09 | p-value: 0.0000e+00
+ 2. DV_eletric                       | F-Score:    164334.51 | p-value: 0.0000e+00
+ 3. pressure_ratio_TP2_TP3           | F-Score:    161746.86 | p-value: 0.0000e+00
+ 4. H1                               | F-Score:    161341.92 | p-value: 0.0000e+00
+ 5. COMP                             | F-Score:    159697.07 | p-value: 0.0000e+00
+ 6. MPG                              | F-Score:    154248.16 | p-value: 0.0000e+00
+ 7. TP2_rolling_mean_1min            | F-Score:    152229.18 | p-value: 0.0000e+00
+ 8. TP2                              | F-Score:    134691.60 | p-value: 0.0000e+00
+ 9. TP2_lag_1                        | F-Score:    134689.48 | p-value: 0.0000e+00
+10. Oil_temp_rolling_mean_1min       | F-Score:    132488.67 | p-value: 0.0000e+00
+11. Oil_temperature                  | F-Score:    131616.50 | p-value: 0.0000e+00
+12. motor_power_proxy                | F-Score:    118038.30 | p-value: 0.0000e+00
+13. Motor_current_rolling_mean_1min  | F-Score:     76048.47 | p-value: 0.0000e+00
+14. Motor_current                    | F-Score:     71467.26 | p-value: 0.0000e+00
+15. Motor_current_lag_1              | F-Score:     71461.09 | p-value: 0.0000e+00
+16. Towers                           | F-Score:     69920.54 | p-value: 0.0000e+00
+17. motor_active                     | F-Score:     38169.84 | p-value: 0.0000e+00
+18. TP3                              | F-Score:     33807.12 | p-value: 0.0000e+00
+19. Reservoirs                       | F-Score:     33777.13 | p-value: 0.0000e+00
+20. dayofweek                        | F-Score:     32995.27 | p-value: 0.0000e+00
+21. pressure_diff_TP3_Reservoirs     | F-Score:      5694.13 | p-value: 0.0000e+00
+22. Caudal_impulses                  | F-Score:      2517.51 | p-value: 0.0000e+00
+23. TP2_rolling_std_1min             | F-Score:      2306.55 | p-value: 0.0000e+00
+24. hour_sin                         | F-Score:       408.25 | p-value: 9.1613e-91
+25. Oil_level                        | F-Score:       347.31 | p-value: 1.6762e-77
+26. hour_cos                         | F-Score:       270.92 | p-value: 7.2710e-61
+27. Motor_current_rolling_std_1min   | F-Score:       206.87 | p-value: 6.6754e-47
+28. LPS                              | F-Score:       203.70 | p-value: 3.2852e-46
+29. Pressure_switch                  | F-Score:        61.68 | p-value: 4.0369e-15
+30. temp_change_1min                 | F-Score:         0.27 | p-value: 6.0016e-01

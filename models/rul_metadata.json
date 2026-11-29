@@ -1,0 +1,69 @@
+{
+  "project": "MetroGuard AI",
+  "model_name": "metroguard_rul_decisiontreeregressor_v1",
+  "model_algorithm": "DecisionTreeRegressor",
+  "model_file": "metroguard_rul_regressor.joblib",
+  "preprocessor_file": "rul_preprocessor.joblib",
+  "target_definition": "RUL_capped_12h = min(RUL_hours_corrected, 12.0); censored post-Failure #4 excluded",
+  "rul_cap_hours": 12.0,
+  "prediction_type": "regression_hours",
+  "input_feature_names": [
+    "TP2",
+    "TP3",
+    "H1",
+    "DV_pressure",
+    "Reservoirs",
+    "Oil_temperature",
+    "Motor_current",
+    "COMP",
+    "DV_eletric",
+    "Towers",
+    "MPG",
+    "LPS",
+    "Pressure_switch",
+    "Oil_level",
+    "Caudal_impulses",
+    "pressure_diff_TP3_Reservoirs",
+    "pressure_ratio_TP2_TP3",
+    "motor_power_proxy",
+    "temp_change_1min",
+    "motor_active",
+    "TP2_rolling_mean_1min",
+    "TP2_rolling_std_1min",
+    "Motor_current_rolling_mean_1min",
+    "Motor_current_rolling_std_1min",
+    "Oil_temp_rolling_mean_1min",
+    "TP2_lag_1",
+    "Motor_current_lag_1",
+    "TP2_rolling_mean_5min",
+    "Oil_temp_rolling_mean_5min",
+    "motor_duty_5min"
+  ],
+  "n_features": 30,
+  "best_params": {
+    "max_depth": 6,
+    "min_samples_leaf": 200
+  },
+  "evaluation_metrics": {
+    "validation_cycle3": {
+      "mae": 2.2479,
+      "mse": 19.652,
+      "rmse": 4.4331,
+      "r2": 0.3133
+    },
+    "test_cycle4": {
+      "mae": 0.2623,
+      "mse": 1.6706,
+      "rmse": 1.2925,
+      "r2": -0.0165
+    }
+  },
+  "training_date_utc": "2026-11-26T06:15:28Z",
+  "dependency_versions": {
+    "python": "3.10.11",
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "scikit_learn": "1.7.2",
+    "joblib": "1.6.0"
+  }
+}

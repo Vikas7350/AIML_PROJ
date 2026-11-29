@@ -1,0 +1,40 @@
+METROGUARD AI - FINAL FEATURE NAMES & COLUMN DEFINITIONS
+Role: Person 1 - Data Preprocessing and Feature Engineering
+======================================================================
+
+Total Features: 30
+Target Column: failure (Binary: 0 = Normal, 1 = Air Leak Failure / High Stress)
+Auxiliary Target (Available in cleaned_dataset.csv): RUL_hours
+
+FEATURE LIST & METADATA:
+----------------------------------------------------------------------
+ 1. TP2                              | Preprocessing: RobustScaler (Centered by Median, Scaled by IQR)
+ 2. TP3                              | Preprocessing: RobustScaler (Centered by Median, Scaled by IQR)
+ 3. H1                               | Preprocessing: RobustScaler (Centered by Median, Scaled by IQR)
+ 4. DV_pressure                      | Preprocessing: RobustScaler (Centered by Median, Scaled by IQR)
+ 5. Reservoirs                       | Preprocessing: RobustScaler (Centered by Median, Scaled by IQR)
+ 6. Oil_temperature                  | Preprocessing: RobustScaler (Centered by Median, Scaled by IQR)
+ 7. Motor_current                    | Preprocessing: RobustScaler (Centered by Median, Scaled by IQR)
+ 8. pressure_diff_TP3_Reservoirs     | Preprocessing: RobustScaler (Centered by Median, Scaled by IQR)
+ 9. pressure_ratio_TP2_TP3           | Preprocessing: RobustScaler (Centered by Median, Scaled by IQR)
+10. motor_power_proxy                | Preprocessing: RobustScaler (Centered by Median, Scaled by IQR)
+11. temp_change_1min                 | Preprocessing: RobustScaler (Centered by Median, Scaled by IQR)
+12. hour_sin                         | Preprocessing: RobustScaler (Centered by Median, Scaled by IQR)
+13. hour_cos                         | Preprocessing: RobustScaler (Centered by Median, Scaled by IQR)
+14. dayofweek                        | Preprocessing: RobustScaler (Centered by Median, Scaled by IQR)
+15. TP2_rolling_mean_1min            | Preprocessing: RobustScaler (Centered by Median, Scaled by IQR)
+16. TP2_rolling_std_1min             | Preprocessing: RobustScaler (Centered by Median, Scaled by IQR)
+17. Motor_current_rolling_mean_1min  | Preprocessing: RobustScaler (Centered by Median, Scaled by IQR)
+18. Motor_current_rolling_std_1min   | Preprocessing: RobustScaler (Centered by Median, Scaled by IQR)
+19. Oil_temp_rolling_mean_1min       | Preprocessing: RobustScaler (Centered by Median, Scaled by IQR)
+20. TP2_lag_1                        | Preprocessing: RobustScaler (Centered by Median, Scaled by IQR)
+21. Motor_current_lag_1              | Preprocessing: RobustScaler (Centered by Median, Scaled by IQR)
+22. COMP                             | Preprocessing: Passthrough (Binary 0/1 Flag)
+23. DV_eletric                       | Preprocessing: Passthrough (Binary 0/1 Flag)
+24. Towers                           | Preprocessing: Passthrough (Binary 0/1 Flag)
+25. MPG                              | Preprocessing: Passthrough (Binary 0/1 Flag)
+26. LPS                              | Preprocessing: Passthrough (Binary 0/1 Flag)
+27. Pressure_switch                  | Preprocessing: Passthrough (Binary 0/1 Flag)
+28. Oil_level                        | Preprocessing: Passthrough (Binary 0/1 Flag)
+29. Caudal_impulses                  | Preprocessing: Passthrough (Binary 0/1 Flag)
+30. motor_active                     | Preprocessing: Passthrough (Binary 0/1 Flag)

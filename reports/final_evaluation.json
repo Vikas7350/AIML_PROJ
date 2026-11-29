@@ -1,0 +1,77 @@
+{
+  "validation": {
+    "threshold": 0.008337954059243202,
+    "prevalence": 0.06083015686205624,
+    "accuracy": 0.9912136169614784,
+    "precision": 0.9234991423670669,
+    "recall": 0.9328328039272307,
+    "f1_score": 0.9281425082603074,
+    "roc_auc": 0.9967906206398502,
+    "pr_auc": 0.9433654295268756,
+    "specificity": 0.9949949500617215,
+    "fpr": 0.005005049938278532,
+    "fnr": 0.06716719607276928,
+    "tn": 265992,
+    "fp": 1338,
+    "fn": 1163,
+    "tp": 16152
+  },
+  "validation_episodes": {
+    "total_failure_events": 1,
+    "events_detected": 1,
+    "mean_event_recall": 0.9328328039272307,
+    "false_alarm_episodes": 121,
+    "false_alarm_rows": 1338,
+    "false_alarms_per_day": 3.004058513395623
+  },
+  "test_raw": {
+    "threshold": 0.008337954059243202,
+    "prevalence": 0.004420244830330183,
+    "accuracy": 0.9894726228239423,
+    "precision": 0.2957155879671832,
+    "recall": 1.0,
+    "f1_score": 0.4564513859575067,
+    "roc_auc": 0.9971293741981766,
+    "pr_auc": 0.3978174998279671,
+    "specificity": 0.9894258826363302,
+    "fpr": 0.010574117363669708,
+    "fnr": 0.0,
+    "tn": 361463,
+    "fp": 3863,
+    "fn": 0,
+    "tp": 1622
+  },
+  "test_raw_episodes": {
+    "total_failure_events": 1,
+    "events_detected": 1,
+    "mean_event_recall": 1.0,
+    "false_alarm_episodes": 172,
+    "false_alarm_rows": 3863,
+    "false_alarms_per_day": 3.379999531465397
+  },
+  "test_6step_persistence": {
+    "threshold": 0.5,
+    "prevalence": 0.004420244830330183,
+    "accuracy": 0.9908406640722937,
+    "precision": 0.32550672285771626,
+    "recall": 1.0,
+    "f1_score": 0.4911430734292203,
+    "roc_auc": 0.9953999989050876,
+    "pr_auc": 0.32550672285771626,
+    "specificity": 0.990799997810175,
+    "fpr": 0.009200002189824977,
+    "fnr": 0.0,
+    "tn": 361965,
+    "fp": 3361,
+    "fn": 0,
+    "tp": 1622
+  },
+  "test_6step_persistence_episodes": {
+    "total_failure_events": 1,
+    "events_detected": 1,
+    "mean_event_recall": 1.0,
+    "false_alarm_episodes": 70,
+    "false_alarm_rows": 3361,
+    "false_alarms_per_day": 1.3755812046661497
+  }
+}
