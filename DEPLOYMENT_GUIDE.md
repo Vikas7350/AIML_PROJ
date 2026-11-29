@@ -43,15 +43,19 @@ You can deploy either via the included **`render.yaml` Blueprint** or manually i
 
 ### Render Service Settings (Manual or via `render.yaml`)
 
-| Setting | Exact Value |
+> **CRITICAL — Why Manual Web Services Fail if Root Directory Is Blank:** The repository root contains a notebook [requirements.txt](./requirements.txt) (`ipython`, `matplotlib`, `jupyter_client`, etc.) that does **not** include `fastapi` or `uvicorn`. Always set **Root Directory** to `backend` so Render installs `backend/requirements.txt`.
+
+| Setting | Exact Value (with `Root Directory: backend`) |
 |---|---|
 | **Service Type** | Web Service |
 | **Root Directory** | `backend` |
 | **Runtime** | Python 3 |
 | **Build Command** | `pip install --upgrade pip && pip install -r requirements.txt` |
-| **Start Command** | `uvicorn app.main:app --host 0.0.0.0 --port $PORT` |
+| **Start Command** | `python -m uvicorn app.main:app --host 0.0.0.0 --port $PORT` |
 | **Health Check Path** | `/health` |
 | **Workers** | `1` *(single-worker default; required by in-memory rolling buffer)* |
+
+*(If your Render Web Service leaves **Root Directory** blank at repo root `.`, change Build Command to `pip install --upgrade pip && pip install -r backend/requirements.txt` and Start Command to `python -m uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port $PORT`.)*
 
 ### Render Environment Variables
 
@@ -136,6 +140,7 @@ Then open `$VERCEL_URL` in Chrome:
 
 ## 7. Troubleshooting Common Deployment Failures
 
+* **`bash: line 1: uvicorn: command not found` (Exit Code 127) and notebook packages installed during build:** You created a manual Render Web Service without setting **Root Directory** to `backend`, so Render ran `pip install -r requirements.txt` against the **root** notebook `requirements.txt` instead of `backend/requirements.txt`. Fix: in **Render -> Settings**, set **Root Directory** to `backend`, **Build Command** to `pip install --upgrade pip && pip install -r requirements.txt`, and **Start Command** to `python -m uvicorn app.main:app --host 0.0.0.0 --port $PORT` (or deploy via Blueprint `render.yaml`), then **Clear build cache & deploy**.
 * **Browser CORS error on Vercel (`Access-Control-Allow-Origin` missing):** Ensure `METROGUARD_CORS_ORIGINS` on Render matches your exact Vercel URL (`https://...vercel.app`, no trailing `/`, never `*`), and restart Render after updating.
 * **Frontend displays `VITE_API_BASE_URL is not configured`:** Add `VITE_API_BASE_URL` in Vercel Environment Variables and trigger a fresh Vercel **Redeploy**.
 * **Render build/start fails finding `models/`:** Ensure `Root Directory` is `backend` inside the full GitHub repository containing sibling `models/`, and check `models/` was pushed (`.gitignore` does NOT ignore `models/`).
