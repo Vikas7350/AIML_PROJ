@@ -49,34 +49,43 @@ export default function ModelPerformancePage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#DDE2DC] pb-4">
+      <div
+        className="flex flex-wrap items-end justify-between gap-4 border-b pb-4"
+        style={{ borderColor: 'var(--border-hairline)' }}
+      >
         <div>
-          <h1 className="text-lg font-medium text-[#202923]">Model Performance</h1>
-          <p className="mt-1 text-xs text-[#69736D]">
+          <h1 className="text-lg font-medium" style={{ color: 'var(--text-ink)' }}>
+            Model Performance
+          </h1>
+          <p className="mt-1 text-xs" style={{ color: 'var(--text-muted)' }}>
             Chronological validation vs. untouched test benchmarks for classification and RUL regression.
           </p>
         </div>
 
-        <div className="inline-flex rounded-[2px] border border-[#DDE2DC] bg-[#FFFFFF]">
+        <div
+          className="inline-flex rounded-[2px] border"
+          style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-hairline)' }}
+        >
           <button
             type="button"
             onClick={() => setActiveTab('classification')}
-            className={`px-3.5 py-1.5 text-xs font-medium transition-colors ${
-              activeTab === 'classification'
-                ? 'bg-[#315B4B] text-[#FFFFFF]'
-                : 'text-[#69736D] hover:text-[#202923]'
-            }`}
+            className="px-3.5 py-1.5 text-xs font-medium transition-colors"
+            style={{
+              backgroundColor: activeTab === 'classification' ? 'var(--accent-primary)' : 'transparent',
+              color: activeTab === 'classification' ? '#FFFFFF' : 'var(--text-muted)',
+            }}
           >
             Classification (11 Models)
           </button>
           <button
             type="button"
             onClick={() => setActiveTab('regression')}
-            className={`border-l border-[#DDE2DC] px-3.5 py-1.5 text-xs font-medium transition-colors ${
-              activeTab === 'regression'
-                ? 'bg-[#315B4B] text-[#FFFFFF]'
-                : 'text-[#69736D] hover:text-[#202923]'
-            }`}
+            className="border-l px-3.5 py-1.5 text-xs font-medium transition-colors"
+            style={{
+              borderColor: 'var(--border-hairline)',
+              backgroundColor: activeTab === 'regression' ? 'var(--accent-primary)' : 'transparent',
+              color: activeTab === 'regression' ? '#FFFFFF' : 'var(--text-muted)',
+            }}
           >
             RUL Regression (4 + Baseline)
           </button>
@@ -85,25 +94,28 @@ export default function ModelPerformancePage() {
 
       {activeTab === 'classification' ? (
         <div className="space-y-6">
-          <div className="grid grid-cols-1 divide-y divide-[#DDE2DC] rounded-[3px] border border-[#DDE2DC] bg-[#FFFFFF] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+          <div
+            className="grid grid-cols-1 divide-y rounded-[3px] border sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x"
+            style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-hairline)' }}
+          >
             <MetricCard
               label="Validation (Failure #3)"
               value={`PR-AUC ${finalEval.validation.pr_auc.toFixed(4)}`}
               subvalue={`F1 ${finalEval.validation.f1_score.toFixed(4)} · Prec 92.35% · Rec 93.28% · ROC 0.9968`}
-              className="border-b sm:border-r lg:border-b-0 lg:border-r-0 border-[#DDE2DC]"
+              className="border-b sm:border-r lg:border-b-0 lg:border-r-0"
             />
             <MetricCard
               label="Test Untouched (Failure #4)"
               value={`Rec ${(finalEval.test_raw.recall * 100).toFixed(1)}%`}
               state="normal"
               subvalue={`PR-AUC ${finalEval.test_raw.pr_auc.toFixed(4)} · ROC-AUC ${finalEval.test_raw.roc_auc.toFixed(4)} · Prec 29.57%`}
-              className="border-b lg:border-b-0 border-[#DDE2DC]"
+              className="border-b lg:border-b-0"
             />
             <MetricCard
               label="6-Step Persistence Filter"
               value={`F1 ${finalEval.test_6step_persistence.f1_score.toFixed(4)}`}
               subvalue={`Prec 32.55% · Cuts FP episodes ${finalEval.test_raw_episodes.false_alarm_episodes} -> ${finalEval.test_6step_persistence_episodes.false_alarm_episodes} (1.38/day)`}
-              className="border-b sm:border-b-0 sm:border-r lg:border-r-0 border-[#DDE2DC]"
+              className="border-b sm:border-b-0 sm:border-r lg:border-r-0"
             />
             <MetricCard
               label="Test Confusion Matrix"
@@ -112,37 +124,60 @@ export default function ModelPerformancePage() {
             />
           </div>
 
-          <section className="rounded-[3px] border border-[#DDE2DC] bg-[#FFFFFF]">
-            <div className="border-b border-[#DDE2DC] bg-[#F9FAF8] px-4 py-2.5">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-[#202923]">
+          <section
+            className="rounded-[3px] border"
+            style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-hairline)' }}
+          >
+            <div
+              className="border-b px-4 py-2.5"
+              style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border-hairline)' }}
+            >
+              <h2 className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-ink)' }}>
                 Validation vs. Untouched Test PR-AUC &amp; Test Recall
               </h2>
             </div>
             <div className="p-4 h-72">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={clsChartData} margin={{ top: 6, right: 10, left: -10, bottom: 16 }}>
-                  <CartesianGrid stroke="#E7EAE6" vertical={false} />
-                  <XAxis dataKey="model" stroke="#69736D" tick={{ fontSize: 10 }} interval={0} angle={-18} textAnchor="end" height={54} />
-                  <YAxis stroke="#69736D" tick={{ fontSize: 11 }} domain={[0, 1]} />
-                  <Tooltip contentStyle={{ backgroundColor: '#FFFFFF', borderColor: '#DDE2DC', borderRadius: '2px', fontSize: '12px' }} />
+                  <CartesianGrid stroke="var(--grid-line)" vertical={false} />
+                  <XAxis dataKey="model" stroke="var(--text-muted)" tick={{ fontSize: 10 }} interval={0} angle={-18} textAnchor="end" height={54} />
+                  <YAxis stroke="var(--text-muted)" tick={{ fontSize: 11 }} domain={[0, 1]} />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: 'var(--bg-surface)',
+                      borderColor: 'var(--border-hairline)',
+                      borderRadius: '2px',
+                      fontSize: '12px',
+                      color: 'var(--text-ink)',
+                    }}
+                  />
                   <Legend wrapperStyle={{ fontSize: '11px' }} />
                   <Bar dataKey="valPrAuc" name="Validation PR-AUC" fill="#4A6B82" isAnimationActive={false} />
-                  <Bar dataKey="testPrAuc" name="Test PR-AUC" fill="#315B4B" isAnimationActive={false} />
+                  <Bar dataKey="testPrAuc" name="Test PR-AUC" fill="var(--accent-primary)" isAnimationActive={false} />
                   <Bar dataKey="testRecall" name="Test Recall" fill="#829B8E" isAnimationActive={false} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           </section>
 
-          <section className="rounded-[3px] border border-[#DDE2DC] bg-[#FFFFFF]">
-            <div className="border-b border-[#DDE2DC] bg-[#F9FAF8] px-4 py-2.5">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-[#202923]">
+          <section
+            className="rounded-[3px] border"
+            style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-hairline)' }}
+          >
+            <div
+              className="border-b px-4 py-2.5"
+              style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border-hairline)' }}
+            >
+              <h2 className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-ink)' }}>
                 Classification Model Comparison (Validation &amp; Test Results)
               </h2>
             </div>
             <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-[#DDE2DC] text-left text-xs">
-                <thead className="bg-[#F9FAF8] text-[#69736D] uppercase text-[11px]">
+              <table className="min-w-full divide-y text-left text-xs" style={{ borderColor: 'var(--border-hairline)' }}>
+                <thead
+                  className="uppercase text-[11px]"
+                  style={{ backgroundColor: 'var(--bg-subtle)', color: 'var(--text-muted)' }}
+                >
                   <tr>
                     <th className="px-3.5 py-2 font-medium">Model</th>
                     <th className="px-3.5 py-2 font-medium">Val PR-AUC</th>
@@ -156,11 +191,11 @@ export default function ModelPerformancePage() {
                     <th className="px-3.5 py-2 font-medium">TP / FP / FN</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#DDE2DC] font-mono tabular-nums text-[#202923]">
+                <tbody className="divide-y font-mono tabular-nums" style={{ borderColor: 'var(--border-hairline)', color: 'var(--text-ink)' }}>
                   {clsRows.map((row) => {
                     const isSelected = row.model === 'XGBoost'
                     return (
-                      <tr key={row.model} className={isSelected ? 'bg-[#EEF3F0]' : ''}>
+                      <tr key={row.model} style={{ backgroundColor: isSelected ? 'var(--accent-tint)' : 'transparent' }}>
                         <td className="px-3.5 py-2 font-sans font-medium whitespace-nowrap">
                           {row.model}{' '}
                           {isSelected && <StatusBadge variant="info" className="ml-1">Selected</StatusBadge>}
@@ -199,25 +234,28 @@ export default function ModelPerformancePage() {
         </div>
       ) : (
         <div className="space-y-6">
-          <div className="grid grid-cols-1 divide-y divide-[#DDE2DC] rounded-[3px] border border-[#DDE2DC] bg-[#FFFFFF] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+          <div
+            className="grid grid-cols-1 divide-y rounded-[3px] border sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x"
+            style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-hairline)' }}
+          >
             <MetricCard
               label="Selected Model"
               value="DecisionTreeRegressor"
               subvalue="max_depth=6, min_samples_leaf=200 · Target: RUL_capped_12h"
-              className="border-b sm:border-r lg:border-b-0 lg:border-r-0 border-[#DDE2DC]"
+              className="border-b sm:border-r lg:border-b-0 lg:border-r-0"
             />
             <MetricCard
               label="Validation (Cycle 3)"
               value="R² = 0.3133"
               state="normal"
               subvalue="MAE 2.2479 h · RMSE 4.4331 h (best across all 4 regressors)"
-              className="border-b lg:border-b-0 border-[#DDE2DC]"
+              className="border-b lg:border-b-0"
             />
             <MetricCard
               label="Test Error (Cycle 4)"
               value="MAE 0.2623 h"
               subvalue="RMSE 1.2925 h · MSE 1.6706 (30.3% lower MAE than DummyMeanBaseline)"
-              className="border-b sm:border-b-0 sm:border-r lg:border-r-0 border-[#DDE2DC]"
+              className="border-b sm:border-b-0 sm:border-r lg:border-r-0"
             />
             <MetricCard
               label="Test R² (Cycle 4)"
@@ -231,36 +269,59 @@ export default function ModelPerformancePage() {
             Although DecisionTreeRegressor achieves lower absolute error than the mean baseline on untouched Test Cycle 4 (<code className="font-mono">0.2623 h</code> vs <code className="font-mono">0.3761 h</code>), <code className="font-mono">R²</code> is negative (<code className="font-mono">-0.0165</code>). Over 97.7% of Cycle 4&apos;s 890.7-hour duration sits flat at the <code className="font-mono">12.0 h</code> cap (<code className="font-mono">Var = 1.645</code>), while Failure #4 lasts only 4.5 hours under warmer July conditions and near-zero <code className="font-mono">DV_pressure</code>. Consequently, RUL predictions remain strictly advisory.
           </AlertBanner>
 
-          <section className="rounded-[3px] border border-[#DDE2DC] bg-[#FFFFFF]">
-            <div className="border-b border-[#DDE2DC] bg-[#F9FAF8] px-4 py-2.5">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-[#202923]">
+          <section
+            className="rounded-[3px] border"
+            style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-hairline)' }}
+          >
+            <div
+              className="border-b px-4 py-2.5"
+              style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border-hairline)' }}
+            >
+              <h2 className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-ink)' }}>
                 Validation (Cycle 3) vs. Test (Cycle 4) MAE Comparison (hours)
               </h2>
             </div>
             <div className="p-4 h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={regChartData} margin={{ top: 6, right: 10, left: -10, bottom: 4 }}>
-                  <CartesianGrid stroke="#E7EAE6" vertical={false} />
-                  <XAxis dataKey="model" stroke="#69736D" tick={{ fontSize: 11 }} />
-                  <YAxis stroke="#69736D" tick={{ fontSize: 11 }} unit=" h" width={48} />
-                  <Tooltip contentStyle={{ backgroundColor: '#FFFFFF', borderColor: '#DDE2DC', borderRadius: '2px', fontSize: '12px' }} />
+                  <CartesianGrid stroke="var(--grid-line)" vertical={false} />
+                  <XAxis dataKey="model" stroke="var(--text-muted)" tick={{ fontSize: 11 }} />
+                  <YAxis stroke="var(--text-muted)" tick={{ fontSize: 11 }} unit=" h" width={48} />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: 'var(--bg-surface)',
+                      borderColor: 'var(--border-hairline)',
+                      borderRadius: '2px',
+                      fontSize: '12px',
+                      color: 'var(--text-ink)',
+                    }}
+                  />
                   <Legend wrapperStyle={{ fontSize: '11px' }} />
-                  <Bar dataKey="valMAE" name="Validation Cycle 3 MAE (h)" fill="#B98532" isAnimationActive={false} />
-                  <Bar dataKey="testMAE" name="Test Cycle 4 MAE (h)" fill="#315B4B" isAnimationActive={false} />
+                  <Bar dataKey="valMAE" name="Validation Cycle 3 MAE (h)" fill="var(--state-warning)" isAnimationActive={false} />
+                  <Bar dataKey="testMAE" name="Test Cycle 4 MAE (h)" fill="var(--accent-primary)" isAnimationActive={false} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           </section>
 
-          <section className="rounded-[3px] border border-[#DDE2DC] bg-[#FFFFFF]">
-            <div className="border-b border-[#DDE2DC] bg-[#F9FAF8] px-4 py-2.5">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-[#202923]">
+          <section
+            className="rounded-[3px] border"
+            style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-hairline)' }}
+          >
+            <div
+              className="border-b px-4 py-2.5"
+              style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border-hairline)' }}
+            >
+              <h2 className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-ink)' }}>
                 RUL Regression Comparison (Cycle 3 Validation &amp; Cycle 4 Test)
               </h2>
             </div>
             <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-[#DDE2DC] text-left text-xs">
-                <thead className="bg-[#F9FAF8] text-[#69736D] uppercase text-[11px]">
+              <table className="min-w-full divide-y text-left text-xs" style={{ borderColor: 'var(--border-hairline)' }}>
+                <thead
+                  className="uppercase text-[11px]"
+                  style={{ backgroundColor: 'var(--bg-subtle)', color: 'var(--text-muted)' }}
+                >
                   <tr>
                     <th className="px-3.5 py-2 font-medium">Model</th>
                     <th className="px-3.5 py-2 font-medium">Train Rows</th>
@@ -273,11 +334,11 @@ export default function ModelPerformancePage() {
                     <th className="px-3.5 py-2 font-medium">Test R²</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#DDE2DC] font-mono tabular-nums text-[#202923]">
+                <tbody className="divide-y font-mono tabular-nums" style={{ borderColor: 'var(--border-hairline)', color: 'var(--text-ink)' }}>
                   {regRows.map((row) => {
                     const isSelected = row.model === 'DecisionTreeRegressor'
                     return (
-                      <tr key={row.model} className={isSelected ? 'bg-[#EEF3F0]' : ''}>
+                      <tr key={row.model} style={{ backgroundColor: isSelected ? 'var(--accent-tint)' : 'transparent' }}>
                         <td className="px-3.5 py-2 font-sans font-medium whitespace-nowrap">
                           {row.model}{' '}
                           {isSelected && <StatusBadge variant="warning" className="ml-1">Selected</StatusBadge>}
@@ -289,7 +350,9 @@ export default function ModelPerformancePage() {
                         <td className="px-3.5 py-2">{Number(row.test_MAE).toFixed(4)}</td>
                         <td className="px-3.5 py-2">{Number(row.test_MSE).toFixed(4)}</td>
                         <td className="px-3.5 py-2">{Number(row.test_RMSE).toFixed(4)}</td>
-                        <td className="px-3.5 py-2 text-[#B5473C]">{Number(row.test_R2).toFixed(4)}</td>
+                        <td className="px-3.5 py-2" style={{ color: 'var(--state-failure)' }}>
+                          {Number(row.test_R2).toFixed(4)}
+                        </td>
                       </tr>
                     )
                   })}

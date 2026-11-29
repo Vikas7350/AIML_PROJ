@@ -22,87 +22,120 @@ export default function AnalyticsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="border-b border-[#DDE2DC] pb-4">
-        <h1 className="text-lg font-medium text-[#202923]">Engineering Analytics</h1>
-        <p className="mt-1 text-xs text-[#69736D]">
+      <div className="border-b pb-4" style={{ borderColor: 'var(--border-hairline)' }}>
+        <h1 className="text-lg font-medium" style={{ color: 'var(--text-ink)' }}>
+          Engineering Analytics
+        </h1>
+        <p className="mt-1 text-xs" style={{ color: 'var(--text-muted)' }}>
           Verified offline findings from PCA, K-Means, Ward Hierarchical Clustering, Isolation Forest, and exploratory EDA.
         </p>
       </div>
 
       <AlertBanner type="info" title="Verified Offline Stage 2 Studies">
-        Clustering, PCA, and Isolation Forest models were fitted and evaluated offline on chronological splits (`notebooks/05_clustering_pca.ipynb`, `06_anomaly_detection.ipynb`). They are not serialized for live `/api/predict` inference; live predictions use XGBoost + DecisionTreeRegressor exclusively.
+        Clustering, PCA, and Isolation Forest models were fitted and evaluated offline on chronological splits (<code className="font-mono">notebooks/05_clustering_pca.ipynb</code>, <code className="font-mono">06_anomaly_detection.ipynb</code>). They are not serialized for live <code className="font-mono">/api/predict</code> inference; live predictions use XGBoost + DecisionTreeRegressor exclusively.
       </AlertBanner>
 
       {/* Summary Strip */}
-      <div className="grid grid-cols-1 divide-y divide-[#DDE2DC] rounded-[3px] border border-[#DDE2DC] bg-[#FFFFFF] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+      <div
+        className="grid grid-cols-1 divide-y rounded-[3px] border sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x"
+        style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-hairline)' }}
+      >
         <MetricCard
           label="Train-Fitted PCA"
           value={`${pca.components_90_variance} / ${pca.components_95_variance} PCs`}
           subvalue={`90% / 95% variance on ${pca.train_rows_fitted.toLocaleString()} train rows`}
-          className="border-b sm:border-r lg:border-b-0 lg:border-r-0 border-[#DDE2DC]"
+          className="border-b sm:border-r lg:border-b-0 lg:border-r-0"
         />
         <MetricCard
           label="K-Means (k=2)"
           value={`Sil ${clustering.kmeans_silhouette.toFixed(4)}`}
           subvalue="Best silhouette across k=2..10; Cluster 1 holds 67.07% failure density"
-          className="border-b lg:border-b-0 border-[#DDE2DC]"
+          className="border-b lg:border-b-0"
         />
         <MetricCard
           label="Ward Hierarchical (k=2)"
           value={`Sil ${clustering.ward_silhouette.toFixed(4)}`}
           subvalue="Agglomerative Ward linkage on 3k stratified subset confirms two regimes"
-          className="border-b sm:border-b-0 sm:border-r lg:border-r-0 border-[#DDE2DC]"
+          className="border-b sm:border-b-0 sm:border-r lg:border-r-0"
         />
         <MetricCard
           label="Isolation Forest"
           value={`ROC ${anom.evaluations[3].roc_auc.toFixed(4)}`}
-          subvalue={`PR-AUC 0.0581 on Test (Recall 97.35%, FPR 12.99% at threshold 0.0)`}
+          subvalue="PR-AUC 0.0581 on Test (Recall 97.35%, FPR 12.99% at threshold 0.0)"
         />
       </div>
 
       {/* PCA Variance & K-Means Sweep */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <section className="rounded-[3px] border border-[#DDE2DC] bg-[#FFFFFF]">
-          <div className="border-b border-[#DDE2DC] bg-[#F9FAF8] px-4 py-2.5">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-[#202923]">
+        <section
+          className="rounded-[3px] border"
+          style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-hairline)' }}
+        >
+          <div
+            className="border-b px-4 py-2.5"
+            style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border-hairline)' }}
+          >
+            <h2 className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-ink)' }}>
               PCA Explained &amp; Cumulative Variance Ratio
             </h2>
           </div>
           <div className="p-4 h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={pca.top_loadings} margin={{ top: 6, right: 10, left: -12, bottom: 16 }}>
-                <CartesianGrid stroke="#E7EAE6" vertical={false} />
-                <XAxis dataKey="feature" stroke="#69736D" tick={{ fontSize: 10 }} interval={0} angle={-18} textAnchor="end" height={54} />
-                <YAxis stroke="#69736D" tick={{ fontSize: 11 }} domain={[0, 1]} />
-                <Tooltip contentStyle={{ backgroundColor: '#FFFFFF', borderColor: '#DDE2DC', borderRadius: '2px', fontSize: '12px' }} />
+                <CartesianGrid stroke="var(--grid-line)" vertical={false} />
+                <XAxis dataKey="feature" stroke="var(--text-muted)" tick={{ fontSize: 10 }} interval={0} angle={-18} textAnchor="end" height={54} />
+                <YAxis stroke="var(--text-muted)" tick={{ fontSize: 11 }} domain={[0, 1]} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: 'var(--bg-surface)',
+                    borderColor: 'var(--border-hairline)',
+                    borderRadius: '2px',
+                    fontSize: '12px',
+                    color: 'var(--text-ink)',
+                  }}
+                />
                 <Legend wrapperStyle={{ fontSize: '11px' }} />
-                <Bar dataKey="variance_ratio" name="Component Variance" fill="#315B4B" isAnimationActive={false} />
+                <Bar dataKey="variance_ratio" name="Component Variance" fill="var(--accent-primary)" isAnimationActive={false} />
                 <Bar dataKey="cumulative_variance" name="Cumulative Variance" fill="#4A6B82" isAnimationActive={false} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </section>
 
-        <section className="rounded-[3px] border border-[#DDE2DC] bg-[#FFFFFF]">
-          <div className="border-b border-[#DDE2DC] bg-[#F9FAF8] px-4 py-2.5">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-[#202923]">
+        <section
+          className="rounded-[3px] border"
+          style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-hairline)' }}
+        >
+          <div
+            className="border-b px-4 py-2.5"
+            style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border-hairline)' }}
+          >
+            <h2 className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-ink)' }}>
               K-Means Silhouette Score vs. k (2–10)
             </h2>
           </div>
           <div className="p-4 h-64">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={clustering.kmeans_sweep} margin={{ top: 8, right: 12, left: -10, bottom: 4 }}>
-                <CartesianGrid stroke="#E7EAE6" vertical={false} />
-                <XAxis dataKey="k" stroke="#69736D" tick={{ fontSize: 11 }} />
-                <YAxis stroke="#69736D" tick={{ fontSize: 11 }} domain={[0.3, 0.65]} />
-                <Tooltip contentStyle={{ backgroundColor: '#FFFFFF', borderColor: '#DDE2DC', borderRadius: '2px', fontSize: '12px' }} />
+                <CartesianGrid stroke="var(--grid-line)" vertical={false} />
+                <XAxis dataKey="k" stroke="var(--text-muted)" tick={{ fontSize: 11 }} />
+                <YAxis stroke="var(--text-muted)" tick={{ fontSize: 11 }} domain={[0.3, 0.65]} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: 'var(--bg-surface)',
+                    borderColor: 'var(--border-hairline)',
+                    borderRadius: '2px',
+                    fontSize: '12px',
+                    color: 'var(--text-ink)',
+                  }}
+                />
                 <Line
                   type="monotone"
                   dataKey="silhouette"
                   name="Silhouette Score"
-                  stroke="#315B4B"
+                  stroke="var(--accent-primary)"
                   strokeWidth={1.75}
-                  dot={{ r: 3, fill: '#315B4B' }}
+                  dot={{ r: 3, fill: 'var(--accent-primary)' }}
                   isAnimationActive={false}
                 />
               </LineChart>
@@ -112,15 +145,24 @@ export default function AnalyticsPage() {
       </div>
 
       {/* Cluster Profiles Table */}
-      <section className="rounded-[3px] border border-[#DDE2DC] bg-[#FFFFFF]">
-        <div className="border-b border-[#DDE2DC] bg-[#F9FAF8] px-4 py-2.5">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-[#202923]">
+      <section
+        className="rounded-[3px] border"
+        style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-hairline)' }}
+      >
+        <div
+          className="border-b px-4 py-2.5"
+          style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border-hairline)' }}
+        >
+          <h2 className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-ink)' }}>
             K-Means Operating Regime Profiles (15,000 Balanced Train Sample)
           </h2>
         </div>
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-[#DDE2DC] text-left text-xs">
-            <thead className="bg-[#F9FAF8] text-[#69736D] uppercase text-[11px]">
+          <table className="min-w-full divide-y text-left text-xs" style={{ borderColor: 'var(--border-hairline)' }}>
+            <thead
+              className="uppercase text-[11px]"
+              style={{ backgroundColor: 'var(--bg-subtle)', color: 'var(--text-muted)' }}
+            >
               <tr>
                 <th className="px-3.5 py-2 font-medium">Cluster</th>
                 <th className="px-3.5 py-2 font-medium">Rows</th>
@@ -133,7 +175,7 @@ export default function AnalyticsPage() {
                 <th className="px-3.5 py-2 font-medium">5m Duty</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#DDE2DC] font-mono tabular-nums text-[#202923]">
+            <tbody className="divide-y font-mono tabular-nums" style={{ borderColor: 'var(--border-hairline)', color: 'var(--text-ink)' }}>
               {clustering.cluster_profiles.map((c) => (
                 <tr key={c.cluster}>
                   <td className="px-3.5 py-2 font-sans font-medium">{c.cluster}</td>
@@ -153,18 +195,27 @@ export default function AnalyticsPage() {
       </section>
 
       {/* Isolation Forest Evaluation Table */}
-      <section className="rounded-[3px] border border-[#DDE2DC] bg-[#FFFFFF]">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DDE2DC] bg-[#F9FAF8] px-4 py-2.5">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-[#202923]">
+      <section
+        className="rounded-[3px] border"
+        style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-hairline)' }}
+      >
+        <div
+          className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2.5"
+          style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border-hairline)' }}
+        >
+          <h2 className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-ink)' }}>
             Isolation Forest Evaluation (Fitted on {anom.normal_train_rows.toLocaleString()} Normal Train Rows)
           </h2>
-          <span className="text-[11px] font-mono text-[#69736D]">
+          <span className="text-[11px] font-mono" style={{ color: 'var(--text-muted)' }}>
             Val Max-F1 Test FP Episodes: 6,987 (137.3/day)
           </span>
         </div>
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-[#DDE2DC] text-left text-xs">
-            <thead className="bg-[#F9FAF8] text-[#69736D] uppercase text-[11px]">
+          <table className="min-w-full divide-y text-left text-xs" style={{ borderColor: 'var(--border-hairline)' }}>
+            <thead
+              className="uppercase text-[11px]"
+              style={{ backgroundColor: 'var(--bg-subtle)', color: 'var(--text-muted)' }}
+            >
               <tr>
                 <th className="px-3.5 py-2 font-medium">Evaluation Slice</th>
                 <th className="px-3.5 py-2 font-medium">Accuracy</th>
@@ -177,7 +228,7 @@ export default function AnalyticsPage() {
                 <th className="px-3.5 py-2 font-medium">TP / FP</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#DDE2DC] font-mono tabular-nums text-[#202923]">
+            <tbody className="divide-y font-mono tabular-nums" style={{ borderColor: 'var(--border-hairline)', color: 'var(--text-ink)' }}>
               {anom.evaluations.map((row) => (
                 <tr key={row.split}>
                   <td className="px-3.5 py-2 font-sans">{row.split}</td>
@@ -198,7 +249,7 @@ export default function AnalyticsPage() {
 
       {/* Saved Clustering, PCA, Anomaly & Sensor Distribution Figures */}
       <section className="space-y-3">
-        <h2 className="text-sm font-medium text-[#202923]">
+        <h2 className="text-sm font-medium" style={{ color: 'var(--text-ink)' }}>
           Saved Analytics &amp; Sensor Distribution Plots
         </h2>
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
@@ -220,7 +271,7 @@ export default function AnalyticsPage() {
           <FigureFrame
             src="/figures/sensor_distributions.png"
             title="Analogue Sensor Distributions (sensor_distributions.png)"
-            caption="Historical MetroPT-3 empirical distributions illustrating zero-inflated pressures (TP2, DV_pressure) and thermal spread."
+            caption="Empirical MetroPT-3 distributions illustrating zero-inflated pressures (TP2, DV_pressure) and thermal spread."
           />
           <FigureFrame
             src="/figures/correlation_heatmap.png"

@@ -2,13 +2,62 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --bg-canvas: #F4F5F2;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F9FAF8;
+  --text-ink: #202923;
+  --text-muted: #69736D;
+  --border-hairline: #DDE2DC;
+  --grid-line: #E7EAE6;
+  --accent-primary: #315B4B;
+  --accent-hover: #274A3D;
+  --accent-tint: #EEF3F0;
+  --state-normal: #47785C;
+  --state-normal-bg: #EEF5F0;
+  --state-normal-border: #C6D9CD;
+  --state-warning: #B98532;
+  --state-warning-text: #9A6E26;
+  --state-warning-bg: #FBF6EB;
+  --state-warning-border: #E4D1AE;
+  --state-failure: #B5473C;
+  --state-failure-bg: #FBF0EE;
+  --state-failure-border: #E5BFBA;
+  --scrollbar-thumb: #CBD2CA;
+}
+
+[data-theme='dark'] {
+  --bg-canvas: #0D131A;
+  --bg-surface: #131B24;
+  --bg-subtle: #18222D;
+  --text-ink: #E6EDF3;
+  --text-muted: #8FA1B3;
+  --border-hairline: #243140;
+  --grid-line: #1E2A37;
+  --accent-primary: #4E9A7E;
+  --accent-hover: #3F846B;
+  --accent-tint: #182C26;
+  --state-normal: #54A278;
+  --state-normal-bg: #152820;
+  --state-normal-border: #284C3B;
+  --state-warning: #D2993A;
+  --state-warning-text: #E2AE55;
+  --state-warning-bg: #2A2112;
+  --state-warning-border: #55401C;
+  --state-failure: #D45D51;
+  --state-failure-bg: #2B1716;
+  --state-failure-border: #5A2B28;
+  --scrollbar-thumb: #2C3B4C;
+}
+
 @layer base {
   html,
   body {
-    background-color: #F4F5F2;
-    color: #202923;
+    background-color: var(--bg-canvas);
+    color: var(--text-ink);
     font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    transition: background-color 180ms ease, color 180ms ease;
   }
 
   ::-webkit-scrollbar {
@@ -17,19 +66,99 @@
   }
 
   ::-webkit-scrollbar-track {
-    background: #F4F5F2;
+    background: var(--bg-canvas);
   }
 
   ::-webkit-scrollbar-thumb {
-    background: #CBD2CA;
+    background: var(--scrollbar-thumb);
     border-radius: 2px;
-  }
-
-  ::-webkit-scrollbar-thumb:hover {
-    background: #AAB4AA;
   }
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Subtle industrial SCADA animations */
+@keyframes mgPageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes mgStatusPulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.42;
+  }
+}
+
+@keyframes mgAirFlow {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes mgRotorSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes mgSkeletonShimmer {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+.mg-page-enter {
+  animation: mgPageEnter 180ms ease-out;
+}
+
+.mg-status-pulse {
+  animation: mgStatusPulse 2.2s ease-in-out infinite;
+}
+
+.mg-airflow {
+  stroke-dasharray: 6 6;
+  animation: mgAirFlow 1.1s linear infinite;
+}
+
+.mg-rotor-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mgRotorSpin 2.4s linear infinite;
+}
+
+.mg-skeleton {
+  background-color: var(--border-hairline);
+  animation: mgSkeletonShimmer 1.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mg-page-enter,
+  .mg-status-pulse,
+  .mg-airflow,
+  .mg-rotor-spin,
+  .mg-skeleton {
+    animation: none !important;
+  }
 }

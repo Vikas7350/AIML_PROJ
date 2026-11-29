@@ -15,6 +15,27 @@ const MetroGuardContext = createContext(null)
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 export function MetroGuardProvider({ children }) {
+  const [theme, setTheme] = useState(() => {
+    try {
+      return localStorage.getItem('metroguard_theme') === 'dark' ? 'dark' : 'light'
+    } catch {
+      return 'light'
+    }
+  })
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme)
+    try {
+      localStorage.setItem('metroguard_theme', theme)
+    } catch {
+      // Ignore storage errors in restricted environments
+    }
+  }, [theme])
+
+  const toggleTheme = useCallback(() => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))
+  }, [])
+
   const [backendStatus, setBackendStatus] = useState({
     online: null,
     checking: true,
@@ -34,17 +55,20 @@ export function MetroGuardProvider({ children }) {
 
   const [replayState, setReplayState] = useState({
     active: false,
-    scenarioId: null,
-    scenarioName: null,
+    paused: false,
+    scenarioId: historicalDemo.scenarios[0]?.id || null,
+    scenarioName: historicalDemo.scenarios[0]?.name || null,
     currentIndex: 0,
-    totalRows: 0,
+    totalRows: historicalDemo.scenarios[0]?.observations?.length || 0,
     speedMs: 300,
     completed: false,
-    statusNote: null,
+    statusNote: 'Ready to replay chronological UCI MetroPT-3 observations.',
   })
 
   const replayLockRef = useRef(false)
   const cancelReplayRef = useRef(false)
+  const pauseReplayRef = useRef(false)
+  const pausedCursorRef = useRef({ scenarioId: null, nextIndex: 0 })
   const speedRef = useRef(300)
 
   const refreshBackendStatus = useCallback(async ({ syncHistory = true } = {}) => {
@@ -68,7 +92,7 @@ export function MetroGuardProvider({ children }) {
             setLatestPrediction((prev) => prev || histResp.predictions[0])
           }
         } catch {
-          // History failure alone does not mark health offline
+          // History lookup does not mark health offline
         }
       }
 
@@ -104,26 +128,27 @@ export function MetroGuardProvider({ children }) {
     return () => clearInterval(timer)
   }, [refreshBackendStatus])
 
-  const submitObservation = useCallback(async (observation, { predict = true, sourceLabel = 'MANUAL_SUBMISSION' } = {}) => {
-    setSubmitting(true)
-    setApiError(null)
-    try {
-      if (predict) {
-        const pred = await postPredict(observation)
-        setLatestObservation(observation)
-        setLatestPrediction(pred)
-        setHistory((prev) => [pred, ...prev].slice(0, 200))
-        setTelemetryStream((prev) => [
-          ...prev.slice(-119),
-          {
-            timestamp: observation.timestamp,
-            observation,
-            prediction: pred,
-            sourceLabel,
-          },
-        ])
-        return { ok: true, data: pred }
-      } else {
+  const submitObservation = useCallback(
+    async (observation, { predict = true, sourceLabel = 'MANUAL_SUBMISSION' } = {}) => {
+      setSubmitting(true)
+      setApiError(null)
+      try {
+        if (predict) {
+          const pred = await postPredict(observation)
+          setLatestObservation(observation)
+          setLatestPrediction(pred)
+          setHistory((prev) => [pred, ...prev].slice(0, 200))
+          setTelemetryStream((prev) => [
+            ...prev.slice(-119),
+            {
+              timestamp: observation.timestamp,
+              observation,
+              prediction: pred,
+              sourceLabel,
+            },
+          ])
+          return { ok: true, data: pred }
+        }
         const ingest = await postSensorData(observation)
         setLatestObservation(observation)
         setLatestIngest(ingest)
@@ -138,21 +163,32 @@ export function MetroGuardProvider({ children }) {
           },
         ])
         return { ok: true, data: ingest }
+      } catch (err) {
+        const msg = extractApiErrorMessage(err)
+        setApiError(msg)
+        if (!err?.response) {
+          setBackendStatus((prev) => ({
+            ...prev,
+            online: false,
+            error: msg,
+            lastCheckedAt: new Date().toISOString(),
+          }))
+        }
+        return { ok: false, error: msg }
+      } finally {
+        setSubmitting(false)
       }
-    } catch (err) {
-      const msg = extractApiErrorMessage(err)
-      setApiError(msg)
-      if (!err?.response) {
-        setBackendStatus((prev) => ({
-          ...prev,
-          online: false,
-          error: msg,
-          lastCheckedAt: new Date().toISOString(),
-        }))
-      }
-      return { ok: false, error: msg }
-    } finally {
-      setSubmitting(false)
+    },
+    []
+  )
+
+  const pauseReplay = useCallback(() => {
+    if (replayLockRef.current) {
+      pauseReplayRef.current = true
+      setReplayState((prev) => ({
+        ...prev,
+        statusNote: 'Pausing historical replay after active step...',
+      }))
     }
   }, [])
 
@@ -161,7 +197,17 @@ export function MetroGuardProvider({ children }) {
       cancelReplayRef.current = true
       setReplayState((prev) => ({
         ...prev,
-        statusNote: 'Stopping historical replay after current request...',
+        statusNote: 'Stopping historical replay...',
+      }))
+    } else {
+      pausedCursorRef.current = { scenarioId: null, nextIndex: 0 }
+      setReplayState((prev) => ({
+        ...prev,
+        active: false,
+        paused: false,
+        currentIndex: 0,
+        completed: false,
+        statusNote: 'Replay stopped.',
       }))
     }
   }, [])
@@ -169,9 +215,9 @@ export function MetroGuardProvider({ children }) {
   const resetAll = useCallback(async () => {
     if (replayLockRef.current) {
       cancelReplayRef.current = true
-      // Give active step a brief chance to unwind
-      await sleep(150)
+      await sleep(180)
     }
+    pausedCursorRef.current = { scenarioId: null, nextIndex: 0 }
     setApiError(null)
     try {
       await postReset()
@@ -183,9 +229,10 @@ export function MetroGuardProvider({ children }) {
       setReplayState((prev) => ({
         ...prev,
         active: false,
+        paused: false,
         currentIndex: 0,
         completed: false,
-        statusNote: 'Backend rolling buffer and prediction history reset.',
+        statusNote: 'Backend rolling buffer and replay state reset.',
       }))
       await refreshBackendStatus({ syncHistory: false })
       return true
@@ -202,9 +249,9 @@ export function MetroGuardProvider({ children }) {
   }, [])
 
   const startHistoricalReplay = useCallback(
-    async (scenarioId, { speedMs = 300, resetFirst = true } = {}) => {
+    async (scenarioId, { speedMs = speedRef.current, resetFirst = true } = {}) => {
       if (replayLockRef.current) {
-        setApiError('A historical replay session is already running. Stop it before starting a new one.')
+        setApiError('A historical replay session is already active. Pause or reset before starting another.')
         return
       }
 
@@ -214,24 +261,37 @@ export function MetroGuardProvider({ children }) {
         return
       }
 
+      const isResuming =
+        pausedCursorRef.current.scenarioId === scenario.id &&
+        pausedCursorRef.current.nextIndex > 0 &&
+        pausedCursorRef.current.nextIndex < scenario.observations.length
+
+      const startIndex = isResuming ? pausedCursorRef.current.nextIndex : 0
+
       replayLockRef.current = true
       cancelReplayRef.current = false
+      pauseReplayRef.current = false
       speedRef.current = speedMs
       setApiError(null)
 
       setReplayState({
         active: true,
+        paused: false,
         scenarioId: scenario.id,
         scenarioName: scenario.name,
-        currentIndex: 0,
+        currentIndex: startIndex,
         totalRows: scenario.observations.length,
         speedMs,
         completed: false,
-        statusNote: resetFirst ? 'Resetting backend buffer before chronological replay...' : 'Starting replay...',
+        statusNote: isResuming
+          ? `Resuming historical replay from observation ${startIndex + 1}/${scenario.observations.length}...`
+          : resetFirst
+          ? 'Resetting backend buffer before chronological replay...'
+          : 'Starting chronological replay...',
       })
 
       try {
-        if (resetFirst) {
+        if (!isResuming && resetFirst) {
           await postReset()
           setHistory([])
           setTelemetryStream([])
@@ -240,12 +300,27 @@ export function MetroGuardProvider({ children }) {
           setLatestIngest(null)
         }
 
-        for (let i = 0; i < scenario.observations.length; i += 1) {
+        for (let i = startIndex; i < scenario.observations.length; i += 1) {
           if (cancelReplayRef.current) {
+            pausedCursorRef.current = { scenarioId: null, nextIndex: 0 }
             setReplayState((prev) => ({
               ...prev,
               active: false,
-              statusNote: `Historical replay stopped manually at observation ${i}/${scenario.observations.length}.`,
+              paused: false,
+              currentIndex: 0,
+              statusNote: `Historical replay stopped at step ${i}/${scenario.observations.length}.`,
+            }))
+            return
+          }
+
+          if (pauseReplayRef.current) {
+            pausedCursorRef.current = { scenarioId: scenario.id, nextIndex: i }
+            setReplayState((prev) => ({
+              ...prev,
+              active: false,
+              paused: true,
+              currentIndex: i,
+              statusNote: `Paused at step ${i}/${scenario.observations.length}. Press Play to resume.`,
             }))
             return
           }
@@ -266,25 +341,41 @@ export function MetroGuardProvider({ children }) {
             },
           ])
 
+          const nextStep = i + 1
+          pausedCursorRef.current = { scenarioId: scenario.id, nextIndex: nextStep }
           setReplayState((prev) => ({
             ...prev,
-            currentIndex: i + 1,
+            currentIndex: nextStep,
             statusNote:
               pred.gap_reset_triggered
-                ? `Gap reset detected at step ${i + 1}; re-warming 30-row window.`
+                ? `Gap reset triggered at step ${nextStep}; re-warming 30-row window.`
                 : pred.has_sufficient_history
-                ? `Full 30-row window active (${i + 1}/${scenario.observations.length}).`
+                ? `Full 30-row window active (${nextStep}/${scenario.observations.length}).`
                 : `Warming causal rolling buffer (${pred.window_observations}/30)...`,
           }))
+
+          if (pauseReplayRef.current) {
+            pausedCursorRef.current = { scenarioId: scenario.id, nextIndex: nextStep }
+            setReplayState((prev) => ({
+              ...prev,
+              active: false,
+              paused: true,
+              currentIndex: nextStep,
+              statusNote: `Paused at step ${nextStep}/${scenario.observations.length}. Press Play to resume.`,
+            }))
+            return
+          }
 
           if (i < scenario.observations.length - 1) {
             await sleep(speedRef.current)
           }
         }
 
+        pausedCursorRef.current = { scenarioId: null, nextIndex: 0 }
         setReplayState((prev) => ({
           ...prev,
           active: false,
+          paused: false,
           completed: true,
           statusNote: `Completed historical replay (${scenario.observations.length}/${scenario.observations.length} observations).`,
         }))
@@ -292,9 +383,11 @@ export function MetroGuardProvider({ children }) {
       } catch (err) {
         const msg = extractApiErrorMessage(err)
         setApiError(msg)
+        pausedCursorRef.current = { scenarioId: null, nextIndex: 0 }
         setReplayState((prev) => ({
           ...prev,
           active: false,
+          paused: false,
           statusNote: `Replay aborted: ${msg}`,
         }))
         if (!err?.response) {
@@ -308,6 +401,7 @@ export function MetroGuardProvider({ children }) {
       } finally {
         replayLockRef.current = false
         cancelReplayRef.current = false
+        pauseReplayRef.current = false
       }
     },
     []
@@ -316,6 +410,8 @@ export function MetroGuardProvider({ children }) {
   return (
     <MetroGuardContext.Provider
       value={{
+        theme,
+        toggleTheme,
         backendStatus,
         history,
         telemetryStream,
@@ -330,6 +426,7 @@ export function MetroGuardProvider({ children }) {
         refreshBackendStatus,
         submitObservation,
         startHistoricalReplay,
+        pauseReplay,
         stopReplay,
         setReplaySpeed,
         resetAll,

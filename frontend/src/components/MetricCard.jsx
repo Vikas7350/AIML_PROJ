@@ -10,23 +10,35 @@ export default function MetricCard({
 }) {
   const valueColor =
     state === 'danger'
-      ? 'text-[#B5473C]'
+      ? 'var(--state-failure)'
       : state === 'warning'
-      ? 'text-[#B98532]'
+      ? 'var(--state-warning-text)'
       : state === 'normal'
-      ? 'text-[#47785C]'
-      : 'text-[#202923]'
+      ? 'var(--state-normal)'
+      : 'var(--text-ink)'
 
   return (
-    <div className={`bg-[#FFFFFF] p-4 ${className}`}>
-      <div className="text-[11px] font-medium uppercase tracking-wider text-[#69736D]">{label}</div>
+    <div
+      className={`p-4 transition-colors duration-200 ${className}`}
+      style={{ backgroundColor: 'var(--bg-surface)' }}
+    >
+      <div className="text-[11px] font-medium uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
+        {label}
+      </div>
       <div className="mt-1.5 flex items-baseline gap-2 flex-wrap">
-        <span className={`text-xl font-semibold tracking-tight tabular-nums font-mono ${valueColor}`}>
+        <span
+          className="text-xl font-semibold tracking-tight tabular-nums font-mono transition-colors duration-200"
+          style={{ color: valueColor }}
+        >
           {value}
         </span>
         {badge}
       </div>
-      {subvalue && <p className="mt-1.5 text-xs text-[#69736D] leading-relaxed">{subvalue}</p>}
+      {subvalue && (
+        <p className="mt-1.5 text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+          {subvalue}
+        </p>
+      )}
     </div>
   )
 }

@@ -7,16 +7,29 @@ export default function PredictionHistoryTable({ predictions = [], maxRows = 15 
 
   if (rows.length === 0) {
     return (
-      <div className="rounded-[3px] border border-[#DDE2DC] bg-[#FFFFFF] px-4 py-6 text-center text-xs text-[#69736D]">
+      <div
+        className="rounded-[3px] border px-4 py-6 text-center text-xs"
+        style={{
+          backgroundColor: 'var(--bg-surface)',
+          borderColor: 'var(--border-hairline)',
+          color: 'var(--text-muted)',
+        }}
+      >
         No predictions recorded in backend memory yet.
       </div>
     )
   }
 
   return (
-    <div className="overflow-x-auto rounded-[3px] border border-[#DDE2DC] bg-[#FFFFFF]">
-      <table className="min-w-full divide-y divide-[#DDE2DC] text-left text-xs">
-        <thead className="bg-[#F9FAF8] text-[#69736D] uppercase tracking-wider text-[11px]">
+    <div
+      className="overflow-x-auto rounded-[3px] border"
+      style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-hairline)' }}
+    >
+      <table className="min-w-full divide-y text-left text-xs" style={{ borderColor: 'var(--border-hairline)' }}>
+        <thead
+          className="uppercase tracking-wider text-[11px]"
+          style={{ backgroundColor: 'var(--bg-subtle)', color: 'var(--text-muted)' }}
+        >
           <tr>
             <th className="px-3.5 py-2.5 font-medium">Timestamp</th>
             <th className="px-3.5 py-2.5 font-medium">Classification</th>
@@ -26,16 +39,14 @@ export default function PredictionHistoryTable({ predictions = [], maxRows = 15 
             <th className="px-3.5 py-2.5 font-medium">Gap Reset</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-[#DDE2DC] text-[#202923]">
+        <tbody className="divide-y" style={{ borderColor: 'var(--border-hairline)', color: 'var(--text-ink)' }}>
           {rows.map((row, idx) => {
             const isFailure = row.predicted_failure_state === 1
             return (
-              <tr key={`${row.timestamp}-${idx}`} className="hover:bg-[#F9FAF8]">
-                <td className="whitespace-nowrap px-3.5 py-2 font-mono text-[#202923]">
-                  {formatTimestamp(row.timestamp)}
-                </td>
+              <tr key={`${row.timestamp}-${idx}`} className="transition-colors hover:opacity-90">
+                <td className="whitespace-nowrap px-3.5 py-2 font-mono">{formatTimestamp(row.timestamp)}</td>
                 <td className="whitespace-nowrap px-3.5 py-2">
-                  <StatusBadge variant={isFailure ? 'danger' : 'normal'} dot>
+                  <StatusBadge variant={isFailure ? 'danger' : 'normal'} dot pulse={isFailure}>
                     {row.failure_status}
                   </StatusBadge>
                 </td>
@@ -46,7 +57,7 @@ export default function PredictionHistoryTable({ predictions = [], maxRows = 15 
                   {formatNumber(row.rul_estimate_hours, 2)} h
                 </td>
                 <td className="whitespace-nowrap px-3.5 py-2 font-mono tabular-nums">
-                  <span className={row.has_sufficient_history ? 'text-[#47785C]' : 'text-[#9A6E26]'}>
+                  <span style={{ color: row.has_sufficient_history ? 'var(--state-normal)' : 'var(--state-warning-text)' }}>
                     {row.window_observations}/{row.min_history_required}
                   </span>
                 </td>
@@ -54,7 +65,7 @@ export default function PredictionHistoryTable({ predictions = [], maxRows = 15 
                   {row.gap_reset_triggered ? (
                     <StatusBadge variant="warning">RESET</StatusBadge>
                   ) : (
-                    <span className="text-[#69736D]">No</span>
+                    <span style={{ color: 'var(--text-muted)' }}>No</span>
                   )}
                 </td>
               </tr>
